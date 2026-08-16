@@ -1,0 +1,17 @@
+{
+  "name": "wx-channels-worker-deployer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "通过 Cloudflare REST API 部署视频号查询 Worker",
+  "type": "module",
+  "scripts": {
+    "deploy": "node src/cli.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "yaml": "2.9.0"
+  }
+}

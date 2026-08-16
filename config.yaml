@@ -1,0 +1,6 @@
+cloudflare:
+  accountId: "你的 Cloudflare Account ID"
+  apiToken: "你的 Cloudflare API Token"
+  sphWorkerName: "你的微信昵称拼音首字母"
+  sphCookie: "你的腾讯元宝完整 Cookie"
+

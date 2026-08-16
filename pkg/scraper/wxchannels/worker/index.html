@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>视频号素材查询</title>
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    /* Hallmark · macrostructure: Workbench · theme: Cobalt structure / emerald adaptation · tone: 克制的工具感 · anchor hue: 微信绿 · nav: N9 · footer: Ft2 · enrichment: none · contrast: pass (40–41) · slop: 58/58 · mobile: pass (34, 49, 50–57) */
+    /* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+    :root {
+      color-scheme: light;
+      --color-paper: oklch(97.5% 0.008 155);
+      --color-paper-2: oklch(94.5% 0.014 155);
+      --color-surface: oklch(99.2% 0.004 155);
+      --color-ink: oklch(20% 0.025 155);
+      --color-ink-2: oklch(35% 0.025 155);
+      --color-muted: oklch(46% 0.018 155);
+      --color-rule: oklch(84% 0.018 155);
+      --color-rule-strong: oklch(69% 0.025 155);
+      --color-accent: oklch(66% 0.18 153);
+      --color-accent-hover: oklch(59% 0.18 153);
+      --color-accent-ink: oklch(17% 0.025 155);
+      --color-focus: oklch(28% 0.03 155);
+      --color-error: oklch(54% 0.19 27);
+      --color-error-soft: oklch(94% 0.035 27);
+      --color-success: oklch(48% 0.14 153);
+      --color-media: oklch(13% 0.012 155);
+      --color-media-ink: oklch(97% 0.008 155);
+      --color-shadow: oklch(18% 0.02 155 / 0.12);
+      --font-display: "Avenir Next", "DIN Alternate", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace;
+      --space-2xs: 0.25rem;
+      --space-xs: 0.5rem;
+      --space-sm: 0.75rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      --space-3xl: 4rem;
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-lg: 1.125rem;
+      --text-display: clamp(2.25rem, 7vw, 4.75rem);
+      --line-tight: 1.08;
+      --line-normal: 1.65;
+      --radius-sm: 0.25rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --rule-thin: 1px;
+      --dur-instant: 100ms;
+      --dur-short: 180ms;
+      --dur-medium: 280ms;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --shadow-panel: 0 1.25rem 3rem var(--color-shadow);
+      --z-base: 0;
+      --z-status: 10;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --color-paper: oklch(15% 0.015 155);
+        --color-paper-2: oklch(18% 0.018 155);
+        --color-surface: oklch(20.5% 0.018 155);
+        --color-ink: oklch(93% 0.012 155);
+        --color-ink-2: oklch(80% 0.018 155);
+        --color-muted: oklch(70% 0.018 155);
+        --color-rule: oklch(32% 0.022 155);
+        --color-rule-strong: oklch(48% 0.03 155);
+        --color-accent: oklch(72% 0.17 153);
+        --color-accent-hover: oklch(77% 0.16 153);
+        --color-accent-ink: oklch(16% 0.025 155);
+        --color-focus: oklch(95% 0.01 155);
+        --color-error: oklch(72% 0.16 27);
+        --color-error-soft: oklch(24% 0.055 27);
+        --color-success: oklch(74% 0.14 153);
+        --color-media: oklch(9% 0.012 155);
+        --color-media-ink: oklch(93% 0.012 155);
+        --color-shadow: oklch(4% 0.01 155 / 0.32);
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      overflow-x: clip;
+    }
+
+    body {
+      min-height: 100svh;
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: var(--line-normal);
+      padding-inline: max(var(--space-md), env(safe-area-inset-left));
+      padding-bottom: max(var(--space-lg), env(safe-area-inset-bottom));
+    }
+
+    button,
+    input,
+    summary {
+      font: inherit;
+    }
+
+    button,
+    a,
+    summary {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    .action-link,
+    summary {
+      white-space: nowrap;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+
+    .shell {
+      width: min(100%, 72rem);
+      margin-inline: auto;
+    }
+
+    .topbar {
+      min-height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule-thin) solid var(--color-rule);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-mark {
+      width: 0.75rem;
+      height: 0.75rem;
+      flex: 0 0 auto;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      box-shadow: inset 0 0 0 var(--rule-thin) var(--color-rule-strong);
+    }
+
+    .edge-state {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--color-muted);
+      font-family: var(--font-body);
+      font-size: var(--text-xs);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .edge-state::before {
+      content: "";
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background-color: var(--color-success);
+      color: var(--color-surface);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding-block-start: var(--space-xl);
+      padding-block-end: var(--space-3xl);
+    }
+
+    .control-pane {
+      min-width: 0;
+    }
+
+    .title {
+      min-width: 0;
+      max-width: 9ch;
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-display);
+      font-style: normal;
+      font-weight: 650;
+      letter-spacing: -0.055em;
+      line-height: var(--line-tight);
+      overflow-wrap: anywhere;
+    }
+
+    .title-break {
+      display: inline;
+    }
+
+    .lede {
+      max-width: 34rem;
+      margin: var(--space-lg) 0 0;
+      color: var(--color-ink-2);
+      font-size: var(--text-sm);
+    }
+
+    .query-form {
+      margin-block-start: var(--space-xl);
+      padding-block: var(--space-lg);
+      border-block: var(--rule-thin) solid var(--color-rule);
+    }
+
+    .field-label {
+      display: block;
+      margin-block-end: var(--space-xs);
+      color: var(--color-ink);
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    .query-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    .input-wrap {
+      position: relative;
+      min-width: 0;
+    }
+
+    .url-input {
+      width: 100%;
+      min-width: 0;
+      height: 3rem;
+      padding: 0 2.75rem 0 var(--space-md);
+      border: var(--rule-thin) solid var(--color-rule-strong);
+      border-radius: var(--radius-md);
+      outline: 2px solid transparent;
+      outline-offset: 1px;
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+
+    .url-input::placeholder {
+      color: var(--color-muted);
+      opacity: 1;
+    }
+
+    .url-input:focus-visible {
+      border-color: var(--color-ink-2);
+      outline-color: var(--color-focus);
+    }
+
+    .url-input[aria-invalid="true"] {
+      border-color: var(--color-error);
+      background-color: var(--color-error-soft);
+      color: var(--color-ink);
+    }
+
+    .url-input[aria-invalid="true"] + .input-state {
+      color: var(--color-error);
+    }
+
+    .url-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .input-state {
+      position: absolute;
+      inset-inline-end: var(--space-sm);
+      inset-block-start: 50%;
+      display: grid;
+      width: 1.5rem;
+      height: 1.5rem;
+      place-items: center;
+      color: var(--color-success);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      line-height: 1;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .input-state:empty {
+      display: none;
+    }
+
+    .btn {
+      min-height: 3rem;
+      padding-inline: var(--space-lg);
+      border: var(--rule-thin) solid var(--color-rule-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+      font-size: var(--text-sm);
+      font-weight: 650;
+      text-decoration: none;
+      transition:
+        background-color var(--dur-short) var(--ease-out),
+        color var(--dur-short) var(--ease-out),
+        transform var(--dur-instant) var(--ease-out);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn--primary {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .btn--primary:focus-visible {
+      box-shadow: 0 0 0 2px var(--color-paper);
+    }
+
+    .btn--quiet {
+      background-color: var(--color-paper-2);
+      color: var(--color-ink);
+    }
+
+    .btn__content {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      line-height: 1;
+    }
+
+    .spinner {
+      width: 0.875rem;
+      height: 0.875rem;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: spin 900ms linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .field-help {
+      min-height: 1.65em;
+      margin: var(--space-xs) 0 0;
+      color: var(--color-muted);
+      font-size: var(--text-xs);
+    }
+
+    .field-help[data-tone="error"] {
+      color: var(--color-error);
+    }
+
+    .field-help[data-tone="loading"] {
+      color: var(--color-ink-2);
+    }
+
+    .privacy-note {
+      margin: var(--space-md) 0 0;
+      color: var(--color-muted);
+      font-size: var(--text-xs);
+    }
+
+    .output-pane {
+      min-width: 0;
+      border-top: var(--rule-thin) solid var(--color-ink);
+    }
+
+    .empty-state {
+      min-height: 18rem;
+      display: grid;
+      align-content: center;
+      justify-items: start;
+      gap: var(--space-md);
+      padding-block: var(--space-xl);
+      color: var(--color-ink);
+    }
+
+    .empty-glyph {
+      width: 3rem;
+      height: 3rem;
+      display: grid;
+      align-content: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      border: var(--rule-thin) solid var(--color-rule-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .empty-glyph::before,
+    .empty-glyph::after {
+      content: "";
+      display: block;
+      height: var(--rule-thin);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .empty-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      font-style: normal;
+    }
+
+    .empty-copy {
+      max-width: 30rem;
+      margin: 0;
+      color: var(--color-muted);
+      font-size: var(--text-sm);
+    }
+
+    .result {
+      min-width: 0;
+      padding-block-start: var(--space-md);
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-block-end: var(--space-md);
+      border-bottom: var(--rule-thin) solid var(--color-rule);
+    }
+
+    .result-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      font-style: normal;
+      font-weight: 650;
+    }
+
+    .media-kind {
+      flex: 0 0 auto;
+      color: var(--color-muted);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .media-frame {
+      margin: var(--space-lg) 0 0;
+      overflow: clip;
+      border-radius: var(--radius-lg);
+      background-color: var(--color-media);
+      color: var(--color-media-ink);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .media-frame video,
+    .media-frame > img {
+      display: block;
+      width: 100%;
+      max-height: 38rem;
+      object-fit: contain;
+      background-color: var(--color-media);
+      color: var(--color-media-ink);
+    }
+
+    .picture-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--rule-thin);
+      background-color: var(--color-rule);
+      color: var(--color-ink);
+    }
+
+    .picture-grid img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background-color: var(--color-paper-2);
+      color: var(--color-ink);
+    }
+
+    .meta {
+      min-width: 0;
+      padding-block: var(--space-xl);
+    }
+
+    .author {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      line-height: 1;
+    }
+
+    .author-avatar {
+      width: 2.75rem;
+      height: 2.75rem;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: var(--color-paper-2);
+      color: var(--color-ink);
+    }
+
+    .author-name {
+      min-width: 0;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    .auth-icon {
+      width: 1rem;
+      height: 1rem;
+      object-fit: contain;
+    }
+
+    .description {
+      margin: var(--space-lg) 0 0;
+      color: var(--color-ink-2);
+      font-size: var(--text-sm);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: var(--space-xl) 0 0;
+      border-block: var(--rule-thin) solid var(--color-rule);
+    }
+
+    .stat {
+      min-width: 0;
+      margin: 0;
+      padding-block: var(--space-sm);
+    }
+
+    .stat:nth-child(even) {
+      padding-inline-start: var(--space-sm);
+      border-inline-start: var(--rule-thin) solid var(--color-rule);
+    }
+
+    .stat dt {
+      color: var(--color-muted);
+      font-size: var(--text-xs);
+    }
+
+    .stat dd {
+      margin: var(--space-2xs) 0 0;
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+      margin-block-start: var(--space-lg);
+    }
+
+    .action-link {
+      min-height: 3rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding-inline: var(--space-md);
+      border-bottom: var(--rule-thin) solid var(--color-rule-strong);
+      color: var(--color-ink-2);
+      font-size: var(--text-sm);
+      text-decoration: none;
+      transition:
+        border-color var(--dur-short) var(--ease-out),
+        color var(--dur-short) var(--ease-out);
+    }
+
+    .action-link:active,
+    .json-section summary:active {
+      transform: translateY(1px);
+    }
+
+    .action-link[aria-disabled="true"] {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .json-section {
+      margin-block-start: var(--space-md);
+      border-block: var(--rule-thin) solid var(--color-rule);
+    }
+
+    .json-section summary {
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      color: var(--color-ink-2);
+      font-size: var(--text-sm);
+    }
+
+    .json-tools {
+      display: flex;
+      justify-content: flex-end;
+      padding-block: var(--space-sm);
+      border-top: var(--rule-thin) solid var(--color-rule);
+    }
+
+    .json-pre {
+      max-height: 28rem;
+      margin: 0;
+      overflow: auto;
+      padding: var(--space-md);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-paper-2);
+      color: var(--color-ink);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    .no-media {
+      padding-block: var(--space-xl);
+      color: var(--color-muted);
+      font-size: var(--text-sm);
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 4rem;
+      border-top: var(--rule-thin) solid var(--color-rule);
+      color: var(--color-muted);
+      font-family: var(--font-body);
+      font-size: var(--text-xs);
+      line-height: 1;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .url-input:hover {
+        background-color: var(--color-paper-2);
+        color: var(--color-ink);
+      }
+
+      .btn:hover {
+        background-color: var(--color-ink);
+        color: var(--color-paper);
+      }
+
+      .btn--primary:hover {
+        background-color: var(--color-accent-hover);
+        color: var(--color-accent-ink);
+      }
+
+      .action-link:hover {
+        border-color: var(--color-accent);
+      }
+    }
+
+    @media (min-width: 40rem) {
+      .query-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .query-row .btn {
+        min-width: 7rem;
+      }
+
+      .picture-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .stat {
+        padding-inline: var(--space-sm);
+        border-inline-start: var(--rule-thin) solid var(--color-rule);
+      }
+
+      .stat:first-child {
+        padding-inline-start: 0;
+        border-inline-start: 0;
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (min-width: 60rem) {
+      .workspace {
+        grid-template-columns: minmax(16rem, 0.76fr) minmax(0, 1.24fr);
+        gap: clamp(var(--space-xl), 6vw, var(--space-3xl));
+        align-items: start;
+      }
+
+      .control-pane {
+        position: sticky;
+        top: var(--space-lg);
+      }
+
+      .title {
+        font-size: clamp(3.75rem, 6vw, 5.75rem);
+      }
+
+      .title-break {
+        display: block;
+      }
+
+      .empty-state {
+        min-height: 34rem;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .btn,
+      .action-link,
+      .json-section summary {
+        min-height: 3rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .spinner {
+        animation-duration: 2s;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>视频号素材查询</span>
+      </div>
+      <div class="edge-state">Worker 边缘运行</div>
+    </header>
+
+    <main class="workspace">
+      <section class="control-pane" aria-labelledby="pageTitle">
+        <h1 id="pageTitle" class="title">查询<span class="title-break">视频信息</span></h1>
+        <p class="lede">粘贴视频号分享链接，查看公开的作者、互动数据与媒体内容，并按需下载。</p>
+
+        <form id="queryForm" class="query-form" novalidate>
+          <label class="field-label" for="urlInput">视频号分享链接</label>
+          <div class="query-row">
+            <div class="input-wrap">
+              <input
+                id="urlInput"
+                class="url-input"
+                name="shareUrl"
+                type="url"
+                inputmode="url"
+                autocomplete="off"
+                placeholder="https://weixin.qq.com/sph/…"
+                aria-describedby="status"
+                aria-required="true"
+                autofocus
+              >
+              <span id="inputState" class="input-state" aria-hidden="true"></span>
+            </div>
+            <button id="fetchBtn" class="btn btn--primary" type="submit">
+              <span class="btn__content">开始查询</span>
+            </button>
+          </div>
+          <p id="status" class="field-help" aria-live="polite">支持 weixin.qq.com/sph 分享链接。</p>
+          <p class="privacy-note">本页不保存查询历史；媒体下载由当前浏览器发起。</p>
+        </form>
+      </section>
+
+      <section class="output-pane" aria-label="查询结果">
+        <div id="emptyState" class="empty-state">
+          <span class="empty-glyph" aria-hidden="true"></span>
+          <h2 class="empty-title">等待查询</h2>
+          <p class="empty-copy">结果会在这里展开。视频可直接预览，图集会以网格显示。</p>
+        </div>
+        <div id="result" hidden></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>视频号素材查询</span>
+      <span>Cloudflare Worker</span>
+    </footer>
+  </div>
+
+  <script>
+    // Worker 内部接口保持同源调用。
+    const API_BASE = "/api";
+    const DEFAULT_HELP = "支持 weixin.qq.com/sph 分享链接。";
+
+    const queryForm = document.getElementById("queryForm");
+    const urlInput = document.getElementById("urlInput");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const statusEl = document.getElementById("status");
+    const inputStateEl = document.getElementById("inputState");
+    const emptyStateEl = document.getElementById("emptyState");
+    const resultEl = document.getElementById("result");
+
+    let inputTouched = false;
+
+    queryForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      doFetch();
+    });
+
+    urlInput.addEventListener("blur", function () {
+      inputTouched = true;
+      validateInput();
+    });
+
+    urlInput.addEventListener("input", function () {
+      if (inputTouched) validateInput();
+    });
+
+    resultEl.addEventListener("click", function (event) {
+      const target = event.target.closest("[data-action]");
+      if (!target) return;
+
+      const action = target.getAttribute("data-action");
+      if (action === "download-video") {
+        downloadVideoFromBtn(target, false);
+      } else if (action === "download-raw") {
+        downloadVideoFromBtn(target, true);
+      } else if (action === "download-zip") {
+        downloadFeedZip(target);
+      } else if (action === "copy-json") {
+        copyJson(target);
+      }
+    });
+
+    function validateInput() {
+      const value = urlInput.value.trim();
+      const isValid = Boolean(value);
+
+      urlInput.setAttribute("aria-invalid", String(!isValid));
+      inputStateEl.textContent = isValid ? "✓" : "!";
+
+      if (!isValid) {
+        showStatus("链接为空，请粘贴视频号分享链接后再查询。", "error");
+      } else if (statusEl.dataset.tone === "error") {
+        showStatus(DEFAULT_HELP, "");
+      }
+
+      return isValid;
+    }
+
+    async function doFetch() {
+      inputTouched = true;
+      if (!validateInput()) return;
+
+      const shareUrl = urlInput.value.trim();
+      setQueryLoading(true);
+      resultEl.hidden = true;
+      emptyStateEl.hidden = true;
+      showStatus("正在读取视频信息…", "loading");
+
+      try {
+        const resp = await fetch(API_BASE + "/fetch_video_profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: shareUrl }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || resp.statusText || "查询失败");
+        if (data.errCode && data.errCode !== 0) {
+          throw new Error(data.errMsg || "视频信息接口返回错误");
+        }
+
+        renderResult(data);
+        showStatus(DEFAULT_HELP, "");
+      } catch (err) {
+        emptyStateEl.hidden = false;
+        showStatus("查询失败：" + (err.message || "请稍后重试。"), "error");
+      } finally {
+        setQueryLoading(false);
+      }
+    }
+
+    function setQueryLoading(isLoading) {
+      fetchBtn.disabled = isLoading;
+      fetchBtn.setAttribute("aria-disabled", String(isLoading));
+      fetchBtn.innerHTML = isLoading
+        ? '<span class="btn__content"><span class="spinner" aria-hidden="true"></span>查询中</span>'
+        : '<span class="btn__content">开始查询</span>';
+    }
+
+    function showStatus(message, tone) {
+      statusEl.textContent = message || DEFAULT_HELP;
+      statusEl.dataset.tone = tone || "";
+    }
+
+    function renderResult(feed) {
+      window.__lastFeedProfile = feed;
+      const feedInfo = feed.data && feed.data.feedInfo;
+      const authorInfo = feed.data && feed.data.authorInfo;
+      const rawJson = JSON.stringify(feed, null, 2);
+
+      let html = '<article class="result">';
+      html += '<header class="result-header">';
+      html += '<h2 class="result-title">查询结果</h2>';
+      html += '<span class="media-kind">' + getMediaKind(feedInfo) + '</span>';
+      html += '</header>';
+
+      if (feedInfo) {
+        html += renderMedia(feedInfo);
+        html += renderMeta(feedInfo, authorInfo);
+      } else {
+        html += '<p class="no-media">接口已返回，但没有识别到可预览的媒体内容。可展开原始响应检查详情。</p>';
+      }
+
+      html += '<details class="json-section">';
+      html += '<summary>查看原始响应 JSON</summary>';
+      html += '<div class="json-tools"><button class="btn btn--quiet" type="button" data-action="copy-json">复制 JSON</button></div>';
+      html += '<pre class="json-pre">' + esc(rawJson) + '</pre>';
+      html += '</details>';
+      html += '</article>';
+
+      resultEl.innerHTML = html;
+      resultEl.hidden = false;
+      emptyStateEl.hidden = true;
+      bindMediaErrorStates();
+    }
+
+    function renderMedia(feedInfo) {
+      const bestVideoUrl = safeUrl(
+        (feedInfo.h264VideoInfo && feedInfo.h264VideoInfo.videoUrl)
+        || (feedInfo.h265VideoInfo && feedInfo.h265VideoInfo.videoUrl)
+        || feedInfo.videoUrl
+        || ""
+      );
+      const pictures = Array.isArray(feedInfo.picInfo)
+        ? feedInfo.picInfo.map(function (item) {
+            return safeUrl(item && (item.url || item.coverUrl || item.picUrl));
+          }).filter(Boolean)
+        : [];
+      const coverUrl = safeUrl(feedInfo.coverUrl || pictures[0] || "");
+
+      if (bestVideoUrl) {
+        return '<figure class="media-frame">'
+          + '<video src="' + esc(bestVideoUrl) + '" poster="' + esc(coverUrl) + '" controls preload="metadata" playsinline width="720" height="1280"></video>'
+          + '</figure>';
+      }
+
+      if (pictures.length) {
+        let grid = '<figure class="media-frame picture-grid">';
+        pictures.forEach(function (pictureUrl, index) {
+          grid += '<img src="' + esc(pictureUrl) + '" alt="图集第 ' + (index + 1) + ' 张" loading="lazy" width="640" height="640">';
+        });
+        return grid + '</figure>';
+      }
+
+      if (coverUrl) {
+        return '<figure class="media-frame"><img src="' + esc(coverUrl) + '" alt="视频封面" width="720" height="1280"></figure>';
+      }
+
+      return "";
+    }
+
+    function renderMeta(feedInfo, authorInfo) {
+      const bestVideoUrl = safeUrl(
+        (feedInfo.h264VideoInfo && feedInfo.h264VideoInfo.videoUrl)
+        || (feedInfo.h265VideoInfo && feedInfo.h265VideoInfo.videoUrl)
+        || feedInfo.videoUrl
+        || ""
+      );
+      const pictures = Array.isArray(feedInfo.picInfo) ? feedInfo.picInfo : [];
+      const bgmUrl = feedInfo.bgmInfo
+        && (feedInfo.bgmInfo.bgmUrl || feedInfo.bgmInfo.mediaStreamingUrl);
+
+      let html = '<div class="meta">';
+      if (authorInfo) {
+        const avatarUrl = safeUrl(authorInfo.headImgUrl || "");
+        const authIconUrl = safeUrl(authorInfo.authIconUrl || "");
+        html += '<div class="author">';
+        if (avatarUrl) {
+          html += '<img class="author-avatar" src="' + esc(avatarUrl) + '" alt="" width="44" height="44">';
+        }
+        html += '<span class="author-name">' + esc(authorInfo.nickname || "未知作者") + '</span>';
+        if (authIconUrl) {
+          html += '<img class="auth-icon" src="' + esc(authIconUrl) + '" alt="认证" width="16" height="16">';
+        }
+        html += '</div>';
+      }
+
+      if (feedInfo.description) {
+        html += '<p class="description">' + esc(feedInfo.description) + '</p>';
+      }
+
+      const stats = [];
+      addStat(stats, "点赞", feedInfo.likeCountFmt);
+      addStat(stats, "收藏", feedInfo.favCountFmt);
+      addStat(stats, "转发", feedInfo.forwardCountFmt);
+      addStat(stats, "评论", feedInfo.commentCountFmt);
+      if (!bestVideoUrl && pictures.length) addStat(stats, "图片", String(pictures.length));
+      if (bgmUrl) addStat(stats, "背景音乐", "1");
+
+      if (stats.length) {
+        html += '<dl class="stats">' + stats.join("") + '</dl>';
+      }
+
+      html += '<div class="actions">';
+      if (bestVideoUrl) {
+        const commonData = ' data-video-url="' + esc(bestVideoUrl)
+          + '" data-desc="' + esc(feedInfo.description || "")
+          + '" data-createtime="' + esc(feedInfo.createtime || "") + '"';
+        html += '<button class="btn btn--primary" type="button" data-action="download-video"' + commonData + '>下载视频</button>';
+        html += '<button class="btn" type="button" data-action="download-raw"' + commonData + '>原始文件</button>';
+        html += '<a class="action-link" href="' + esc(bestVideoUrl) + '" target="_blank" rel="noopener noreferrer">打开媒体地址 ↗</a>';
+      } else if (pictures.length) {
+        html += '<button class="btn btn--primary" type="button" data-action="download-zip">下载图集 ZIP</button>';
+      }
+      html += '</div>';
+      html += '</div>';
+      return html;
+    }
+
+    function addStat(stats, label, value) {
+      if (value === undefined || value === null || value === "") return;
+      stats.push(
+        '<div class="stat"><dt>' + esc(label) + '</dt><dd>' + esc(String(value)) + '</dd></div>'
+      );
+    }
+
+    function getMediaKind(feedInfo) {
+      if (!feedInfo) return "RAW";
+      const hasVideo = Boolean(
+        (feedInfo.h264VideoInfo && feedInfo.h264VideoInfo.videoUrl)
+        || (feedInfo.h265VideoInfo && feedInfo.h265VideoInfo.videoUrl)
+        || feedInfo.videoUrl
+      );
+      if (hasVideo) return "VIDEO";
+      if (Array.isArray(feedInfo.picInfo) && feedInfo.picInfo.length) return "GALLERY";
+      return "METADATA";
+    }
+
+    function bindMediaErrorStates() {
+      resultEl.querySelectorAll("img").forEach(function (image) {
+        image.addEventListener("error", function () {
+          image.hidden = true;
+        }, { once: true });
+      });
+    }
+
+    function safeUrl(value) {
+      if (!value) return "";
+      try {
+        const parsed = new URL(String(value));
+        return parsed.protocol === "https:" || parsed.protocol === "http:"
+          ? parsed.toString()
+          : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function getRawVideoUrl(url) {
+      try {
+        const parsed = new URL(decodeURIComponent(url));
+        const filekey = parsed.searchParams.get("encfilekey");
+        const token = parsed.searchParams.get("token");
+        if (filekey && token) {
+          const rawUrl = new URL(parsed.origin + parsed.pathname);
+          rawUrl.searchParams.set("encfilekey", filekey);
+          rawUrl.searchParams.set("token", token);
+          return rawUrl.toString();
+        }
+      } catch (error) {
+        return url;
+      }
+      return url;
+    }
+
+    function downloadVideoFromBtn(button, raw) {
+      const originalUrl = button.getAttribute("data-video-url");
+      downloadVideo(
+        raw ? getRawVideoUrl(originalUrl) : originalUrl,
+        button.getAttribute("data-desc"),
+        button.getAttribute("data-createtime"),
+        button
+      );
+    }
+
+    async function downloadVideo(url, description, createtime, button) {
+      const originalLabel = button.textContent;
+      setActionLoading(button, "下载中");
+      showStatus("正在准备视频文件…", "loading");
+
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("媒体地址返回 " + resp.status);
+        const blob = await resp.blob();
+        triggerBlobDownload(blob, sanitizeFilename(description, createtime, "mp4") || "video.mp4");
+        showStatus(DEFAULT_HELP, "");
+      } catch (err) {
+        showStatus("下载失败：" + (err.message || "请打开媒体地址后重试。"), "error");
+      } finally {
+        restoreAction(button, originalLabel);
+      }
+    }
+
+    async function downloadFeedZip(button) {
+      const originalLabel = button.textContent;
+      setActionLoading(button, "压缩中");
+      showStatus("正在打包图集…", "loading");
+
+      try {
+        const feed = window.__lastFeedProfile;
+        const resp = await fetch(API_BASE + "/download_feed_zip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ feed: feed }),
+        });
+        if (!resp.ok) {
+          const data = await resp.json().catch(function () { return {}; });
+          throw new Error(data.error || "图集打包失败");
+        }
+        const blob = await resp.blob();
+        const feedInfo = feed && feed.data && feed.data.feedInfo ? feed.data.feedInfo : {};
+        triggerBlobDownload(
+          blob,
+          sanitizeFilename(feedInfo.description, feedInfo.createtime, "zip") || "channels_feed.zip"
+        );
+        showStatus(DEFAULT_HELP, "");
+      } catch (err) {
+        showStatus("下载失败：" + (err.message || "请稍后重试。"), "error");
+      } finally {
+        restoreAction(button, originalLabel);
+      }
+    }
+
+    async function copyJson(button) {
+      const feed = window.__lastFeedProfile;
+      if (!feed) return;
+      const originalLabel = button.textContent;
+
+      try {
+        await writeClipboard(JSON.stringify(feed, null, 2));
+        button.textContent = "已复制";
+        button.dataset.state = "success";
+        window.setTimeout(function () {
+          restoreAction(button, originalLabel);
+        }, 2500);
+      } catch (error) {
+        showStatus("复制失败：浏览器未授予剪贴板权限。", "error");
+      }
+    }
+
+    async function writeClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const succeeded = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      if (!succeeded) throw new Error("copy failed");
+    }
+
+    function setActionLoading(button, label) {
+      button.disabled = true;
+      button.setAttribute("aria-disabled", "true");
+      button.innerHTML = '<span class="btn__content"><span class="spinner" aria-hidden="true"></span>' + esc(label) + '</span>';
+    }
+
+    function restoreAction(button, label) {
+      button.disabled = false;
+      button.setAttribute("aria-disabled", "false");
+      button.textContent = label;
+      delete button.dataset.state;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const blobUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = blobUrl;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      window.setTimeout(function () {
+        URL.revokeObjectURL(blobUrl);
+      }, 1000);
+    }
+
+    function sanitizeFilename(description, createtime, extension) {
+      const suffix = "." + (extension || "mp4");
+      if (description) {
+        return description
+          .replace(/[\\/:*?"<>|]/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 120) + suffix;
+      }
+      if (createtime) {
+        const date = new Date(Number(createtime) * 1000);
+        const pad = function (number) {
+          return String(number).padStart(2, "0");
+        };
+        return String(date.getFullYear())
+          + pad(date.getMonth() + 1)
+          + pad(date.getDate())
+          + "_"
+          + pad(date.getHours())
+          + pad(date.getMinutes())
+          + pad(date.getSeconds())
+          + suffix;
+      }
+      return "";
+    }
+
+    function esc(value) {
+      if (value === undefined || value === null) return "";
+      const div = document.createElement("div");
+      div.textContent = String(value);
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

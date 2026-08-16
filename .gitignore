@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+npm-debug.log*
+
+# 部署程序运行时必须上传该图标，覆盖用户级 build/ 忽略规则。
+!build/
+!build/icon.png

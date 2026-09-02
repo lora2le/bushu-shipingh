@@ -879,12 +879,10 @@
       if (!target) return;
 
       const action = target.getAttribute("data-action");
-      if (action === "download-video") {
-        downloadVideoFromBtn(target, false);
-      } else if (action === "download-raw") {
-        downloadVideoFromBtn(target, true);
+      if (action === "download-media") {
+        downloadMediaFromButton(target);
       } else if (action === "download-zip") {
-        downloadFeedZip(target);
+        downloadGalleryZip(target);
       } else if (action === "copy-json") {
         copyJson(target);
       }
@@ -984,24 +982,7 @@
     }
 
     function renderMedia(feedInfo) {
-      const bestVideoUrl = safeUrl(
-        (feedInfo.h264VideoInfo && feedInfo.h264VideoInfo.videoUrl)
-        || (feedInfo.h265VideoInfo && feedInfo.h265VideoInfo.videoUrl)
-        || feedInfo.videoUrl
-        || ""
-      );
-      const pictures = Array.isArray(feedInfo.picInfo)
-        ? feedInfo.picInfo.map(function (item) {
-            return safeUrl(item && (item.url || item.coverUrl || item.picUrl));
-          }).filter(Boolean)
-        : [];
-      const coverUrl = safeUrl(feedInfo.coverUrl || pictures[0] || "");
-
-      if (bestVideoUrl) {
-        return '<figure class="media-frame">'
-          + '<video src="' + esc(bestVideoUrl) + '" poster="' + esc(coverUrl) + '" controls preload="metadata" playsinline width="720" height="1280"></video>'
-          + '</figure>';
-      }
+      const pictures = getPictureUrls(feedInfo);
 
       if (pictures.length) {
         let grid = '<figure class="media-frame picture-grid">';
@@ -1009,6 +990,14 @@
           grid += '<img src="' + esc(pictureUrl) + '" alt="图集第 ' + (index + 1) + ' 张" loading="lazy" width="640" height="640">';
         });
         return grid + '</figure>';
+      }
+
+      const videoUrl = getVideoUrl(feedInfo);
+      const coverUrl = getCoverUrl(feedInfo);
+      if (videoUrl) {
+        return '<figure class="media-frame">'
+          + '<video src="' + esc(videoUrl) + '" poster="' + esc(coverUrl) + '" controls preload="metadata" playsinline width="720" height="1280"></video>'
+          + '</figure>';
       }
 
       if (coverUrl) {
@@ -1019,15 +1008,11 @@
     }
 
     function renderMeta(feedInfo, authorInfo) {
-      const bestVideoUrl = safeUrl(
-        (feedInfo.h264VideoInfo && feedInfo.h264VideoInfo.videoUrl)
-        || (feedInfo.h265VideoInfo && feedInfo.h265VideoInfo.videoUrl)
-        || feedInfo.videoUrl
-        || ""
-      );
-      const pictures = Array.isArray(feedInfo.picInfo) ? feedInfo.picInfo : [];
-      const bgmUrl = feedInfo.bgmInfo
-        && (feedInfo.bgmInfo.bgmUrl || feedInfo.bgmInfo.mediaStreamingUrl);
+      const pictures = getPictureUrls(feedInfo);
+      const isGallery = pictures.length > 0;
+      const galleryVideoUrl = isGallery ? getGalleryVideoUrl(feedInfo) : "";
+      const videoUrl = isGallery ? "" : getVideoUrl(feedInfo);
+      const coverUrl = isGallery ? "" : getCoverUrl(feedInfo);
 
       let html = '<div class="meta">';
       if (authorInfo) {
@@ -1053,23 +1038,32 @@
       addStat(stats, "收藏", feedInfo.favCountFmt);
       addStat(stats, "转发", feedInfo.forwardCountFmt);
       addStat(stats, "评论", feedInfo.commentCountFmt);
-      if (!bestVideoUrl && pictures.length) addStat(stats, "图片", String(pictures.length));
-      if (bgmUrl) addStat(stats, "背景音乐", "1");
+      if (isGallery) addStat(stats, "图片", String(pictures.length));
+      if (galleryVideoUrl) addStat(stats, "图文视频", "1");
 
       if (stats.length) {
         html += '<dl class="stats">' + stats.join("") + '</dl>';
       }
 
       html += '<div class="actions">';
-      if (bestVideoUrl) {
-        const commonData = ' data-video-url="' + esc(bestVideoUrl)
-          + '" data-desc="' + esc(feedInfo.description || "")
-          + '" data-createtime="' + esc(feedInfo.createtime || "") + '"';
-        html += '<button class="btn btn--primary" type="button" data-action="download-video"' + commonData + '>下载视频</button>';
-        html += '<button class="btn" type="button" data-action="download-raw"' + commonData + '>原始文件</button>';
-        html += '<a class="action-link" href="' + esc(bestVideoUrl) + '" target="_blank" rel="noopener noreferrer">打开媒体地址 ↗</a>';
-      } else if (pictures.length) {
+      if (isGallery) {
         html += '<button class="btn btn--primary" type="button" data-action="download-zip">下载图集 ZIP</button>';
+        if (galleryVideoUrl) {
+          html += '<button class="btn" type="button" data-action="download-media"'
+            + mediaDownloadAttributes(galleryVideoUrl, feedInfo, "mp4", "图文视频")
+            + '>下载图文视频</button>';
+        }
+      } else {
+        if (coverUrl) {
+          html += '<button class="btn" type="button" data-action="download-media"'
+            + mediaDownloadAttributes(coverUrl, feedInfo, "jpg", "封面")
+            + '>下载封面</button>';
+        }
+        if (videoUrl) {
+          html += '<button class="btn btn--primary" type="button" data-action="download-media"'
+            + mediaDownloadAttributes(videoUrl, feedInfo, "mp4", "视频")
+            + '>下载视频</button>';
+        }
       }
       html += '</div>';
       html += '</div>';
@@ -1085,14 +1079,46 @@
 
     function getMediaKind(feedInfo) {
       if (!feedInfo) return "RAW";
-      const hasVideo = Boolean(
+      if (getPictureUrls(feedInfo).length) return "GALLERY";
+      if (getVideoUrl(feedInfo)) return "VIDEO";
+      return "METADATA";
+    }
+
+    function getPictureUrls(feedInfo) {
+      return Array.isArray(feedInfo && feedInfo.picInfo)
+        ? feedInfo.picInfo.map(function (item) {
+            return safeUrl(item && (item.url || item.coverUrl || item.picUrl));
+          }).filter(Boolean)
+        : [];
+    }
+
+    function getGalleryVideoUrl(feedInfo) {
+      return safeUrl(
+        feedInfo && feedInfo.bgmInfo
+        && (feedInfo.bgmInfo.bgmUrl || feedInfo.bgmInfo.mediaStreamingUrl)
+      );
+    }
+
+    function getVideoUrl(feedInfo) {
+      return safeUrl(
+        feedInfo && (
         (feedInfo.h264VideoInfo && feedInfo.h264VideoInfo.videoUrl)
         || (feedInfo.h265VideoInfo && feedInfo.h265VideoInfo.videoUrl)
         || feedInfo.videoUrl
+        )
       );
-      if (hasVideo) return "VIDEO";
-      if (Array.isArray(feedInfo.picInfo) && feedInfo.picInfo.length) return "GALLERY";
-      return "METADATA";
+    }
+
+    function getCoverUrl(feedInfo) {
+      return safeUrl(feedInfo && feedInfo.coverUrl);
+    }
+
+    function mediaDownloadAttributes(url, feedInfo, extension, mediaLabel) {
+      return ' data-media-url="' + esc(url)
+        + '" data-desc="' + esc(feedInfo.description || "")
+        + '" data-createtime="' + esc(feedInfo.createtime || "")
+        + '" data-extension="' + esc(extension)
+        + '" data-media-label="' + esc(mediaLabel) + '"';
     }
 
     function bindMediaErrorStates() {
@@ -1115,71 +1141,62 @@
       }
     }
 
-    function getRawVideoUrl(url) {
-      try {
-        const parsed = new URL(decodeURIComponent(url));
-        const filekey = parsed.searchParams.get("encfilekey");
-        const token = parsed.searchParams.get("token");
-        if (filekey && token) {
-          const rawUrl = new URL(parsed.origin + parsed.pathname);
-          rawUrl.searchParams.set("encfilekey", filekey);
-          rawUrl.searchParams.set("token", token);
-          return rawUrl.toString();
-        }
-      } catch (error) {
-        return url;
-      }
-      return url;
-    }
-
-    function downloadVideoFromBtn(button, raw) {
-      const originalUrl = button.getAttribute("data-video-url");
-      downloadVideo(
-        raw ? getRawVideoUrl(originalUrl) : originalUrl,
+    function downloadMediaFromButton(button) {
+      downloadMedia(
+        button.getAttribute("data-media-url"),
         button.getAttribute("data-desc"),
         button.getAttribute("data-createtime"),
+        button.getAttribute("data-extension"),
+        button.getAttribute("data-media-label"),
         button
       );
     }
 
-    async function downloadVideo(url, description, createtime, button) {
+    async function downloadMedia(url, description, createtime, extension, mediaLabel, button) {
       const originalLabel = button.textContent;
       setActionLoading(button, "下载中");
-      showStatus("正在准备视频文件…", "loading");
+      showStatus("正在准备" + mediaLabel + "文件…", "loading");
 
       try {
         const resp = await fetch(url);
         if (!resp.ok) throw new Error("媒体地址返回 " + resp.status);
         const blob = await resp.blob();
-        triggerBlobDownload(blob, sanitizeFilename(description, createtime, "mp4") || "video.mp4");
+        const fallbackName = mediaLabel === "封面" ? "cover.jpg" : "video.mp4";
+        triggerBlobDownload(blob, sanitizeFilename(description, createtime, extension) || fallbackName);
         showStatus(DEFAULT_HELP, "");
       } catch (err) {
-        showStatus("下载失败：" + (err.message || "请打开媒体地址后重试。"), "error");
+        showStatus(mediaLabel + "下载失败：" + (err.message || "请稍后重试。"), "error");
       } finally {
         restoreAction(button, originalLabel);
       }
     }
 
-    async function downloadFeedZip(button) {
+    async function downloadGalleryZip(button) {
       const originalLabel = button.textContent;
       setActionLoading(button, "压缩中");
-      showStatus("正在打包图集…", "loading");
 
       try {
         const feed = window.__lastFeedProfile;
-        const resp = await fetch(API_BASE + "/download_feed_zip", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ feed: feed }),
-        });
-        if (!resp.ok) {
-          const data = await resp.json().catch(function () { return {}; });
-          throw new Error(data.error || "图集打包失败");
-        }
-        const blob = await resp.blob();
         const feedInfo = feed && feed.data && feed.data.feedInfo ? feed.data.feedInfo : {};
+        const pictures = getPictureUrls(feedInfo);
+        if (!pictures.length) throw new Error("没有可下载的图片");
+
+        const entries = [];
+        for (let index = 0; index < pictures.length; index += 1) {
+          showStatus("正在读取图片 " + (index + 1) + "/" + pictures.length + "…", "loading");
+          const resp = await fetch(pictures[index]);
+          if (!resp.ok) throw new Error("第 " + (index + 1) + " 张图片返回 " + resp.status);
+          const contentType = resp.headers.get("Content-Type") || "";
+          entries.push({
+            name: String(index + 1).padStart(2, "0") + imageExtension(contentType),
+            data: new Uint8Array(await resp.arrayBuffer()),
+          });
+        }
+
+        showStatus("正在浏览器中打包图集…", "loading");
+        const zip = buildZip(entries);
         triggerBlobDownload(
-          blob,
+          new Blob([zip], { type: "application/zip" }),
           sanitizeFilename(feedInfo.description, feedInfo.createtime, "zip") || "channels_feed.zip"
         );
         showStatus(DEFAULT_HELP, "");
@@ -1188,6 +1205,113 @@
       } finally {
         restoreAction(button, originalLabel);
       }
+    }
+
+    function imageExtension(contentType) {
+      const type = String(contentType || "").split(";")[0].trim().toLowerCase();
+      const extensions = {
+        "image/gif": ".gif",
+        "image/png": ".png",
+        "image/webp": ".webp",
+      };
+      return extensions[type] || ".jpg";
+    }
+
+    const crcTable = (function () {
+      const table = new Uint32Array(256);
+      for (let index = 0; index < 256; index += 1) {
+        let value = index;
+        for (let bit = 0; bit < 8; bit += 1) {
+          value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+        }
+        table[index] = value >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(data) {
+      let crc = 0xffffffff;
+      for (let index = 0; index < data.length; index += 1) {
+        crc = crcTable[(crc ^ data[index]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZip(entries) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+      const central = [];
+      let offset = 0;
+      const now = new Date();
+      const dosTime = (now.getHours() << 11)
+        | (now.getMinutes() << 5)
+        | Math.floor(now.getSeconds() / 2);
+      const dosDate = ((now.getFullYear() - 1980) << 9)
+        | ((now.getMonth() + 1) << 5)
+        | now.getDate();
+
+      entries.forEach(function (entry) {
+        const nameBytes = encoder.encode(entry.name);
+        const data = entry.data;
+        const crc = crc32(data);
+        const local = new Uint8Array(30 + nameBytes.length);
+        const localView = new DataView(local.buffer);
+        writeZipHeader(localView, 0x04034b50, 20, dosTime, dosDate, crc, data.length, nameBytes.length);
+        local.set(nameBytes, 30);
+        chunks.push(local, data);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const centralView = new DataView(centralHeader.buffer);
+        centralView.setUint32(0, 0x02014b50, true);
+        centralView.setUint16(4, 20, true);
+        centralView.setUint16(6, 20, true);
+        centralView.setUint16(12, dosTime, true);
+        centralView.setUint16(14, dosDate, true);
+        centralView.setUint32(16, crc, true);
+        centralView.setUint32(20, data.length, true);
+        centralView.setUint32(24, data.length, true);
+        centralView.setUint16(28, nameBytes.length, true);
+        centralView.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+        central.push(centralHeader);
+        offset += local.length + data.length;
+      });
+
+      const centralSize = central.reduce(function (sum, item) {
+        return sum + item.length;
+      }, 0);
+      const end = new Uint8Array(22);
+      const endView = new DataView(end.buffer);
+      endView.setUint32(0, 0x06054b50, true);
+      endView.setUint16(8, entries.length, true);
+      endView.setUint16(10, entries.length, true);
+      endView.setUint32(12, centralSize, true);
+      endView.setUint32(16, offset, true);
+      return concatUint8Arrays(chunks.concat(central, [end]));
+    }
+
+    function writeZipHeader(view, signature, version, time, date, crc, size, nameLength) {
+      view.setUint32(0, signature, true);
+      view.setUint16(4, version, true);
+      view.setUint16(10, time, true);
+      view.setUint16(12, date, true);
+      view.setUint32(14, crc, true);
+      view.setUint32(18, size, true);
+      view.setUint32(22, size, true);
+      view.setUint16(26, nameLength, true);
+    }
+
+    function concatUint8Arrays(parts) {
+      const size = parts.reduce(function (sum, part) {
+        return sum + part.length;
+      }, 0);
+      const result = new Uint8Array(size);
+      let offset = 0;
+      parts.forEach(function (part) {
+        result.set(part, offset);
+        offset += part.length;
+      });
+      return result;
     }
 
     async function copyJson(button) {
